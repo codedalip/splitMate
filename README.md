@@ -1,45 +1,41 @@
-# SplitMate – Smart Group Expense Management Platform 🏖️💸
+# SplitMate – Smart Group Expense Management Platform
 
-**SplitMate** is a modern, responsive, full-stack fintech web application designed for friends traveling together, roommates, and groups to track shared expenses, calculate exact individual contributions, and determine who owes money to whom with minimal bank transactions.
+**SplitMate** is a full-stack group expense management and debt settlement web application designed for friends, trips, and roommates to track shared bills, calculate exact individual contributions, and settle up with minimal transfers.
 
 ---
 
-## 🌟 Key Highlights
+## Key Highlights
 
 - **Zero-Login Architecture**: No signup, login, password, or user account required. Open and use immediately.
 - **Precision Integer Paise Arithmetic**: All financial calculations are computed in integer paise internally (`1 INR = 100 paise`), eliminating floating-point rounding errors.
 - **Greedy Debt Simplification Engine**: Minimizes the number of settlement transactions using an optimized min-cash-flow greedy algorithm.
 - **Three Dynamic Splitting Methods**:
   1. **Equal Split (`=`)**: Even division with fair 1-paisa remainder distribution.
-  2. **Unequal Split (`₹`)**: Custom amounts per member with real-time balance validation.
+  2. **Unequal Split (`₹`)**: Custom exact amounts per member with real-time validation.
   3. **Percentage Split (`%`)**: Exact percentages with 100% total validation.
-- **Shareable Group Links**: Instant access via group links (`/#group=grp_goa_trip_2026`).
-- **Reports & Analytics**: Recharts visualizations for category distribution, member spending vs shares, daily timelines, and CSV / Print-ready PDF exports.
-- **One-Click Demo Data**: Preloaded with a realistic Goa Road Trip featuring Dalip, Rahul, Aman, and Krish.
+- **Shareable Group Links**: Instant access via group links (`/#/group/<group_id>/overview`).
 
 ---
 
-## 🛠️ Technology Stack
+## Technology Stack
 
 | Layer | Technologies |
 | :--- | :--- |
-| **Frontend** | React 18, Vite, Tailwind CSS, Lucide React, Recharts, Framer Motion, Sonner |
+| **Frontend** | React 18, Vite, Tailwind CSS, Lucide React, Framer Motion, Sonner |
 | **Backend** | Node.js, Express.js, Mongoose, UUID, Morgan, CORS, Dotenv |
-| **Database** | MongoDB with Mongoose (with seamless local persistent JSON fallback adapter) |
-| **Design Direction** | Modern Fintech SaaS, Indigo/Purple accents (`#4F46E5`), Soft Shadows, Rounded-2xl Cards |
+| **Database** | MongoDB with Mongoose (with automatic local persistent JSON fallback) |
+| **Theme** | Pure Black / Obsidian (`#000000`, `#080808`, `#111111`), Electric Blue (`#1E6EF3`), White & Gray |
 
 ---
 
-## 🚀 Quick Start Guide
+## Quick Start Guide
 
 ### Prerequisites
 - Node.js (v18+)
 - npm (v9+)
-- *(Optional)* MongoDB running locally on `mongodb://127.0.0.1:27017/splitmate` or MongoDB Atlas URI in `.env`. If not installed, SplitMate automatically switches to its built-in persistent disk JSON store with identical Mongoose semantics!
+- *(Optional)* MongoDB running locally on `mongodb://127.0.0.1:27017/splitmate` or a MongoDB Atlas URI in `backend/.env`. If not installed, SplitMate automatically uses a persistent local JSON store (`backend/data/db.json`).
 
----
-
-### Installation & Execution
+### Local Installation & Execution
 
 #### 1. Backend Server
 ```bash
@@ -47,7 +43,7 @@ cd backend
 npm install
 node src/server.js
 ```
-The backend starts at `http://localhost:5000`. It automatically connects to MongoDB (or local storage fallback) and seeds the demo data on the first run.
+The backend starts at `http://localhost:5000`.
 
 #### 2. Frontend Application
 In a separate terminal window:
@@ -56,29 +52,43 @@ cd frontend
 npm install
 npm run dev
 ```
-The frontend starts at `http://localhost:5173`. Open your browser and start splitting bills immediately!
+The frontend starts at `http://localhost:5173`.
 
 ---
 
-## 🧮 Smart Settlement Example
+## Deployment
 
-SplitMate includes the exact test scenario from the requirements:
+### Single-Service Deployment (Render / Railway)
+1. Connect this GitHub repository as a **Web Service**.
+2. Set **Build Command** to `npm run build`
+3. Set **Start Command** to `npm start`
+4. Add environment variables:
+   - `NODE_ENV=production`
+   - `MONGODB_URI=<your-mongodb-atlas-connection-string>`
+
+### Split Deployment (Backend on Render + Frontend on Vercel)
+- **Backend**: Root Directory `backend`, Build `npm install`, Start `node src/server.js`, Env Var `MONGODB_URI`.
+- **Frontend**: Root Directory `frontend`, Build `npm run build`, Output `dist`, Env Var `VITE_API_URL=https://your-backend-url`.
+
+---
+
+## Smart Settlement Example
 
 ### Group: *Goa Road Trip & Beach Villa*
-- **Dalip**: Paid ₹2,000 for Candolim Villa (25% share = ₹1,000) ➔ **Receives ₹1,000**
-- **Rahul**: Paid ₹1,200 for Seafood Dinner (25% share = ₹1,000) ➔ **Receives ₹200**
-- **Aman**: Paid ₹800 for SUV Diesel (25% share = ₹1,000) ➔ **Owes ₹200**
-- **Krish**: Paid ₹0 (25% share = ₹1,000) ➔ **Owes ₹1,000**
+- **Dalip**: Paid ₹2,000 for Candolim Villa (25% share = ₹1,000) -> **Receives ₹1,000**
+- **Rahul**: Paid ₹1,200 for Seafood Dinner (25% share = ₹1,000) -> **Receives ₹200**
+- **Aman**: Paid ₹800 for SUV Diesel (25% share = ₹1,000) -> **Owes ₹200**
+- **Krish**: Paid ₹0 (25% share = ₹1,000) -> **Owes ₹1,000**
 
 ### Suggested Greedy Settlement:
-1. **Aman pays Rahul ₹200** (Direct 1-to-1 match resolved)
-2. **Krish pays Dalip ₹1,000** (Direct 1-to-1 match resolved)
+1. **Aman pays Rahul ₹200**
+2. **Krish pays Dalip ₹1,000**
 
-Total debts squared away in **only 2 simple transfers** instead of 6 convoluted payments!
+Total debts squared away in **2 transfers** instead of 6.
 
 ---
 
-## 📡 REST API Endpoints
+## REST API Endpoints
 
 ### Groups
 - `POST /api/groups` — Create group (name, destination, dates, currency, members)
@@ -108,11 +118,10 @@ Total debts squared away in **only 2 simple transfers** instead of 6 convoluted 
 - `DELETE /api/settlements/:settlementId` — Rollback / delete settlement
 
 ### Reports & Dashboard
-- `GET /api/groups/:id/reports` — Comprehensive category, member, and daily timeline reports
-- `GET /api/dashboard/stats` — Global multi-group metrics for landing dashboard
-- `POST /api/seed` — Reload or reset sample demo groups
+- `GET /api/groups/:id/reports` — Category, member, and daily timeline reports
+- `GET /api/dashboard/stats` — Global multi-group metrics
 
 ---
 
-## 📄 License
+## License
 MIT License. Built for seamless group finances.
