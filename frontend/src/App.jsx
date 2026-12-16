@@ -39,23 +39,7 @@ const getInitialRoute = () => {
     return { tab: 'groups', groupId: null, subTab: 'overview' };
   }
 
-  // If no hash in URL, restore from localStorage
-  const saved = localStorage.getItem('splitmate_last_route');
-  if (saved) {
-    const clean = saved.replace(/^#\/?/, '');
-    if (clean.startsWith('group/')) {
-      const parts = clean.split('/');
-      return { tab: 'group-detail', groupId: parts[1], subTab: parts[2] || 'overview' };
-    }
-    if (clean === 'landing') {
-      return { tab: 'landing', groupId: null, subTab: 'overview' };
-    }
-    if (appAliases.includes(clean)) {
-      return { tab: 'groups', groupId: null, subTab: 'overview' };
-    }
-  }
-
-  // Default initial visit
+  // Default initial visit (root URL without hash always opens Landing Page)
   return { tab: 'landing', groupId: null, subTab: 'overview' };
 };
 
@@ -202,7 +186,6 @@ export default function App() {
           setSelectedGroupId(null);
           setCurrentTab('groups');
           window.location.hash = '#/groups';
-          localStorage.setItem('splitmate_last_route', '#/groups');
           toast.error('Group not found');
         } else if (!cached?.group) {
           toast.error('Failed to load group details');
@@ -218,22 +201,18 @@ export default function App() {
     }
   }, []);
 
-  // Centralized Navigation Handler with URL and localStorage sync
+  // Centralized Navigation Handler with URL hash sync
   const handleNavigate = useCallback(
     (tab, groupId = null, subTab = 'overview') => {
       setCurrentTab(tab);
       if (tab === 'group-detail' && groupId) {
         setSelectedGroupId(groupId);
         setGroupSubTab(subTab);
-        const targetHash = `#/group/${groupId}/${subTab}`;
-        window.location.hash = targetHash;
-        localStorage.setItem('splitmate_last_route', targetHash);
+        window.location.hash = `#/group/${groupId}/${subTab}`;
         fetchGroupDetails(groupId);
       } else {
         setSelectedGroupId(null);
-        const targetHash = `#/${tab}`;
-        window.location.hash = targetHash;
-        localStorage.setItem('splitmate_last_route', targetHash);
+        window.location.hash = `#/${tab}`;
       }
       window.scrollTo({ top: 0, behavior: 'smooth' });
     },
@@ -242,20 +221,21 @@ export default function App() {
 
   // Sync route on mount and listen to hashchange (Back/Forward buttons)
   useEffect(() => {
+    try {
+      localStorage.removeItem('splitmate_last_route');
+    } catch {
+      // Ignore storage errors
+    }
     fetchGlobalData();
     const route = getInitialRoute();
 
     if (route.tab === 'group-detail' && route.groupId) {
-      const targetHash = `#/group/${route.groupId}/${route.subTab}`;
       setSelectedGroupId(route.groupId);
       setGroupSubTab(route.subTab);
       fetchGroupDetails(route.groupId);
-      window.location.hash = targetHash;
-      localStorage.setItem('splitmate_last_route', targetHash);
-    } else {
-      const targetHash = `#/${route.tab}`;
-      window.location.hash = targetHash;
-      localStorage.setItem('splitmate_last_route', targetHash);
+      window.location.hash = `#/group/${route.groupId}/${route.subTab}`;
+    } else if (route.tab !== 'landing') {
+      window.location.hash = `#/${route.tab}`;
     }
 
     const handleHashChange = () => {
